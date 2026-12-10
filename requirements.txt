@@ -1,0 +1,4 @@
+streamlit>=1.46
+instaloader>=4.14
+pandas>=2.2
+plotly>=5.24

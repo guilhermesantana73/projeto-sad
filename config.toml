@@ -1,0 +1,42 @@
+# Configuração do SAD - Demandas Estudantis da UFS
+# Edite este arquivo e recarregue o dashboard para aplicar as mudanças.
+
+[coleta]
+# Perfis do Instagram a monitorar (sem o @). Os comentários dos posts desses
+# perfis são coletados. Preencha com os perfis reais, por exemplo:
+#   perfis = ["perfil_oficial_ufs", "dce_ufs", "ca_computacao_ufs"]
+perfis = []
+
+# Hashtags a monitorar (sem o #). Os posts com essas hashtags são coletados.
+# Atenção: "ufs" também é usada fora da universidade, o que pode trazer ruído.
+hashtags = ["ufs", "ufsergipe", "universidadefederaldesergipe"]
+
+# Só coleta posts publicados nos últimos N dias.
+dias = 90
+# Máximo de posts por perfil/hashtag em cada coleta.
+max_posts = 30
+# Máximo de comentários lidos por post (0 = não coletar comentários).
+max_comentarios = 50
+
+[pesos]
+# Score de popularidade de cada categoria:
+#   score = mencao * nº de menções + curtida * nº de curtidas + resposta * nº de respostas
+# Os pesos também podem ser ajustados na barra lateral do dashboard.
+mencao = 5
+curtida = 1
+resposta = 2
+
+# Categorias de demanda e as palavras-chave que as identificam.
+# A comparação ignora maiúsculas e acentos e aceita plural simples
+# ("ônibus" encontra "onibus"; "bolsa" encontra "bolsas").
+# Um mesmo texto pode cair em mais de uma categoria.
+[categorias]
+"Restaurante Universitário" = ["ru", "restaurante universitario", "bandejao", "refeicao", "almoco", "jantar", "cardapio", "comida", "marmita"]
+"Transporte" = ["onibus", "transporte", "circular", "intercampi", "ponto de onibus", "van", "estacionamento", "bicicletario"]
+"Infraestrutura" = ["infraestrutura", "sala de aula", "banheiro", "ar condicionado", "ventilador", "goteira", "cadeira", "carteira", "bebedouro", "reforma", "predio", "acessibilidade", "elevador", "rampa"]
+"Segurança e Iluminação" = ["seguranca", "iluminacao", "assalto", "roubo", "furto", "escuro", "vigilante", "vigilancia", "lampada", "poste"]
+"Biblioteca" = ["biblioteca", "bicen", "livro", "acervo", "sala de estudo", "emprestimo"]
+"Laboratórios e Equipamentos" = ["laboratorio", "lab", "equipamento", "computador", "pc", "microscopio", "reagente", "software", "projetor"]
+"Internet e Wi-Fi" = ["wifi", "wi fi", "internet", "eduroam", "sinal", "conexao"]
+"Assistência Estudantil" = ["assistencia estudantil", "bolsa", "auxilio", "residencia universitaria", "residencia", "proest", "permanencia", "moradia"]
+"Saúde Mental" = ["saude mental", "psicologo", "psicologa", "psicologico", "ansiedade", "depressao", "terapia", "acolhimento", "burnout"]
