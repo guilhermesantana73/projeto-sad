@@ -3,13 +3,14 @@
 
 [coleta]
 # Perfis do Instagram a monitorar (sem o @). Os comentários dos posts desses
-# perfis são coletados. Preencha com os perfis reais, por exemplo:
-#   perfis = ["perfil_oficial_ufs", "dce_ufs", "ca_computacao_ufs"]
-perfis = []
+# perfis são coletados.
+perfis = ["ufsoficial", "dceufsoficial", "dcomp.ufs", "adufs.sergipe"]
 
 # Hashtags a monitorar (sem o #). Os posts com essas hashtags são coletados.
-# Atenção: "ufs" também é usada fora da universidade, o que pode trazer ruído.
-hashtags = ["ufs", "ufsergipe", "universidadefederaldesergipe"]
+# DESATIVADO: o Instagram passou a responder 404 à busca de hashtags que o
+# Instaloader usa. Fica vazio até haver alternativa; exemplo:
+#   hashtags = ["ufs", "ufsergipe", "universidadefederaldesergipe"]
+hashtags = []
 
 # Só coleta posts publicados nos últimos N dias.
 dias = 90

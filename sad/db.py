@@ -68,8 +68,14 @@ def salvar_itens(itens: list[dict]) -> int:
 def carregar_itens() -> pd.DataFrame:
     with conectar() as conn:
         df = pd.read_sql_query("SELECT * FROM itens", conn)
-    df["data"] = pd.to_datetime(df["data"])
+    df["data"] = pd.to_datetime(df["data"], format="ISO8601")
     return df
+
+
+def respostas_salvas() -> dict[str, int]:
+    """Nº de comentários de cada post na última coleta (para não reler o que não mudou)."""
+    with conectar() as conn:
+        return dict(conn.execute("SELECT id, respostas FROM itens WHERE tipo = 'post'").fetchall())
 
 
 def remover_exemplos() -> int:

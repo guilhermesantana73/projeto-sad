@@ -11,10 +11,10 @@ from itertools import islice
 from typing import Callable
 
 import instaloader
-from instaloader.exceptions import InstaloaderException
+from instaloader.exceptions import AbortDownloadException, InstaloaderException
 
 from .config import PASTA_DADOS, carregar_config
-from .db import anonimizar, salvar_itens
+from .db import anonimizar, respostas_salvas, salvar_itens
 
 PREFIXO_SESSAO = "sessao-"
 
@@ -85,6 +85,7 @@ def coletar(progresso: Callable[[str], None] = print) -> dict:
     limite_data = _agora_utc() - timedelta(days=config["dias"])
     max_comentarios = config["max_comentarios"] if usuario else 0
     resumo = {"posts": 0, "comentarios": 0, "erros": []}
+    ja_salvos = respostas_salvas()  # id do post -> nº de comentários na última coleta
 
     if usuario:
         progresso(f"Usando a sessão de @{usuario}.")
@@ -106,24 +107,37 @@ def coletar(progresso: Callable[[str], None] = print) -> dict:
             else:
                 posts = instaloader.Hashtag.from_name(loader.context, nome).get_posts_resumable()
 
-            lidos = 0
+            lidos = antigos = 0
             for post in posts:
                 if lidos >= config["max_posts"]:
                     break
                 if post.date_utc < limite_data:
-                    # Perfis vêm em ordem cronológica (exceto posts fixados): o resto é mais antigo.
-                    if tipo == "perfil" and not post.is_pinned:
+                    # Perfis vêm em ordem cronológica, mas até 3 posts fixados (antigos) aparecem
+                    # antes. Nem sempre vêm marcados como fixados, então só para após 4 antigos seguidos.
+                    antigos += 1
+                    if tipo == "perfil" and antigos > 3:
                         break
                     continue
+                antigos = 0
                 itens = [_item_post(post, origem)]
-                if max_comentarios and post.comments:
+                # Só relê os comentários se o post é novo ou ganhou comentários desde a última coleta.
+                if max_comentarios and post.comments and ja_salvos.get(itens[0]["id"]) != post.comments:
                     itens += _itens_comentarios(post, origem, max_comentarios)
                 salvar_itens(itens)  # salva a cada post para não perder progresso
                 lidos += 1
                 resumo["posts"] += 1
                 resumo["comentarios"] += len(itens) - 1
-                time.sleep(random.uniform(1.0, 3.0))  # ritmo humano, reduz o risco de bloqueio
+                time.sleep(random.uniform(4.0, 9.0))  # ritmo humano, reduz o risco de bloqueio
             progresso(f"{origem}: {lidos} posts.")
+        except AbortDownloadException as erro:
+            # Ex.: "feedback_required" = o Instagram bloqueou a conta temporariamente.
+            # Continuar só prolonga o bloqueio: para tudo e mantém o que já foi salvo.
+            resumo["erros"].append(f"{origem}: {erro}")
+            progresso(
+                f"O Instagram bloqueou a coleta temporariamente ({origem}). O que já foi coletado "
+                "está salvo. Espere algumas horas (de preferência 24h) antes de coletar de novo."
+            )
+            break
         except InstaloaderException as erro:
             mensagem = f"{origem}: {erro}"
             resumo["erros"].append(mensagem)
