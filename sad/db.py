@@ -6,7 +6,7 @@ import sqlite3
 
 import pandas as pd
 
-from .config import BANCO, PASTA_DADOS
+from .config import BANCO, PASTA_DADOS, PASTA_PUBLICADO
 
 ESQUEMA = """
 CREATE TABLE IF NOT EXISTS itens (
@@ -70,6 +70,16 @@ def carregar_itens() -> pd.DataFrame:
         df = pd.read_sql_query("SELECT * FROM itens", conn)
     df["data"] = pd.to_datetime(df["data"], format="ISO8601")
     return df
+
+
+def carregar_publicado() -> tuple[pd.DataFrame, str]:
+    """Dados exportados por `python -m sad.exportar` e a data da exportação."""
+    df = pd.read_csv(PASTA_PUBLICADO / "itens.csv", dtype={"texto": str, "url": str})
+    df["texto"] = df["texto"].fillna("")
+    df["data"] = pd.to_datetime(df["data"], format="ISO8601")
+    df["exemplo"] = 0
+    exportado_em = (PASTA_PUBLICADO / "exportado_em.txt").read_text().strip()
+    return df, exportado_em
 
 
 def respostas_salvas() -> dict[str, int]:

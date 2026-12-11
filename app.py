@@ -9,7 +9,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from sad import analise, coletor, db, exemplo
-from sad.config import carregar_config
+from sad.config import MODO_PUBLICADO, carregar_config
 
 st.set_page_config(page_title="SAD UFS - Demandas Estudantis", page_icon="📊", layout="wide")
 
@@ -40,36 +40,46 @@ def layout_base(fig: go.Figure, altura: int) -> go.Figure:
 
 
 # ---------------------------------------------------------------- barra lateral: coleta
-st.sidebar.header("Coleta")
-usuario = coletor.usuario_logado()
-if usuario:
-    st.sidebar.caption(f"Sessão do Instagram: @{usuario}")
-else:
-    st.sidebar.caption("Sem login no Instagram: sem comentários. Rode `python -m sad.login`.")
+# Só no computador local: o dashboard publicado é somente leitura.
+if not MODO_PUBLICADO:
+    st.sidebar.header("Coleta")
+    usuario = coletor.usuario_logado()
+    if usuario:
+        st.sidebar.caption(f"Sessão do Instagram: @{usuario}")
+    else:
+        st.sidebar.caption("Sem login no Instagram: sem comentários. Rode `python -m sad.login`.")
 
-if st.sidebar.button("Coletar do Instagram", type="primary", width="stretch"):
-    with st.sidebar.status("Coletando...", expanded=True) as status:
-        resumo = coletor.coletar(progresso=st.write)
-        status.update(
-            label=f"{resumo['posts']} posts, {resumo['comentarios']} comentários",
-            state="error" if resumo["erros"] else "complete",
-        )
+    if st.sidebar.button("Coletar do Instagram", type="primary", width="stretch"):
+        with st.sidebar.status("Coletando...", expanded=True) as status:
+            resumo = coletor.coletar(progresso=st.write)
+            status.update(
+                label=f"{resumo['posts']} posts, {resumo['comentarios']} comentários",
+                state="error" if resumo["erros"] else "complete",
+            )
 
-if st.sidebar.button("Gerar dados de exemplo", width="stretch", help="Grava dados fictícios para testar"):
-    db.salvar_itens(exemplo.gerar())
-    st.rerun()
-if st.sidebar.button("Apagar dados de exemplo", width="stretch"):
-    db.remover_exemplos()
-    st.rerun()
+    if st.sidebar.button("Gerar dados de exemplo", width="stretch", help="Grava dados fictícios para testar"):
+        db.salvar_itens(exemplo.gerar())
+        st.rerun()
+    if st.sidebar.button("Apagar dados de exemplo", width="stretch"):
+        db.remover_exemplos()
+        st.rerun()
 
 # ---------------------------------------------------------------- dados
-itens = db.carregar_itens()
-
 st.title("Demandas Estudantis da UFS")
-st.caption("Ranking das demandas mais populares entre os estudantes, a partir de posts e comentários do Instagram.")
+if MODO_PUBLICADO:
+    itens, exportado_em = db.carregar_publicado()
+    atualizado = pd.Timestamp(exportado_em).tz_convert("America/Maceio")
+    st.caption(
+        "Ranking das demandas mais populares entre os estudantes, a partir de posts e comentários "
+        f"do Instagram. Dados atualizados em {atualizado:%d/%m/%Y às %H:%M}."
+    )
+else:
+    itens = db.carregar_itens()
+    st.caption("Ranking das demandas mais populares entre os estudantes, a partir de posts e comentários do Instagram.")
 
 if itens.empty:
     st.info(
+        "Ainda não há dados publicados." if MODO_PUBLICADO else
         "Ainda não há dados. Use **Coletar do Instagram** ou **Gerar dados de exemplo** na barra lateral."
     )
     st.stop()
